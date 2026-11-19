@@ -3,12 +3,12 @@ import csv
 import time
 
 # Change COM5 to your XIAO's actual COM port
-ser = serial.Serial("COM6", 115200, timeout=1)
+ser = serial.Serial("COM3", 115200, timeout=1)
 
 # Allow the board to restart after opening serial
 time.sleep(2)
 
-filename = "e_nose_data.csv"
+filename = "co2_data_v6.csv"
 
 header = [
     "ms", "temp_C", "rh_pct", "co2_ppm",

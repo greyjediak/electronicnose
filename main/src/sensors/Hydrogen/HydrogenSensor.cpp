@@ -28,14 +28,14 @@ void HydrogenSensor::begin()
     idx = 0;
 
     // Calculate initial average voltage
-    avgRaw = (float)sum / (float)AVG_SAMPLES;
-    avgVolts = rawToVolts(avgRaw);
+    //avgRaw = (float)sum / (float)AVG_SAMPLES;
+    //avgVolts = rawToVolts(avgRaw);
 
     // Automatically zero the sensor at startup
-    reference = avgVolts;
+    //reference = avgVolts;
 
     // Initial PPM should be zero
-    ppm = 0.0f;
+    //ppm = 0.0f;
  
     Serial.print(F("# H2: ADC bits "));
     Serial.print(ADC_BITS);

@@ -90,6 +90,7 @@ void setup() {
         Serial.println(testResult);
     }
     GasIndexAlgorithm_init(&params, GasIndexAlgorithm_ALGORITHM_TYPE_VOC);
+    pinMode(D2, OUTPUT);
 }
 
 void loop() {
@@ -141,7 +142,7 @@ void loop() {
                 time = 0;
             }
             time++;
-            delay(100);
+            delay(100); 
         }
     }
 }

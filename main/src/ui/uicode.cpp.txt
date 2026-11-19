@@ -6,7 +6,7 @@ void uiStart(){
 }
 
 void uiBuzz(){
-    tone(buzzWire, 60);
+    tone(D2, 60);
     delay(3000);
-    noTone(buzzWire);
+    noTone(D2);
 }
