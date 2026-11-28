@@ -3,10 +3,6 @@
 #include <Wire.h>
 #include "../../../pins.h"
 
-void AcetoneSensor::sendLine(const String& msg) {
-    Serial.println(msg);
-}
-
 float AcetoneSensor::readVoltage() {
     int16_t raw = ads.readADC_Differential_0_1(); // ADC Pins 0 and 1 are connected to the TGS
     return ads.computeVolts(raw);
@@ -15,8 +11,7 @@ float AcetoneSensor::readVoltage() {
 void AcetoneSensor::resetSession() {
   t_start = millis();
   t_last = 0;
-
-  baseline = 0.0f;
+  baseline = 0.0f; // not used right now
   baseline_done = false;
   baseline_sum = 0.0f;
   baseline_n = 0;
@@ -36,33 +31,27 @@ void AcetoneSensor::begin() {
   if (!ads.begin(I2C_ADDR_ADS1115))
   {
     // Error statement for inaccurate ADC
-     sendLine("# ADS1115 not found. Check wiring/address.");
+     Serial.println(F("# ADS1115 not found. Check wiring/address."));
     while(1) {} // Stay here till the ADC is found
   }
 
   ads.setGain(GAIN_SETTING); // set the ADC gain
 }
 
-void AcetoneSensor::update() {
-    if (!sessionStarted) {
-    sendLine("# Starting baseline, Keep sensor in clean air.");
+void AcetoneSensor::startBaseline() {
+  Serial.println(F("# Starting baseline, Keep sensor in clean air."));
+  resetSession();
+}
 
-    resetSession();
-
-    sessionStarted = true;
-  } 
-
+bool AcetoneSensor::baselineTick() {
   unsigned long t_now = millis();
-  if (t_now - t_last < SAMPLE_MS) return;
+
+  if (t_now - t_last < SAMPLE_MS) return isReady();
   t_last = t_now;
+  float vdiff = -readVoltage();
 
-  float vdiff = readVoltage() * -1;
-
-  // BASELINE phase
-  if (!baseline_done)
+  if(!baseline_done)
   {
-    // Get running average baseline
-
     baseline_sum += vdiff;
     baseline_n++;
 
@@ -70,16 +59,13 @@ void AcetoneSensor::update() {
     {
       baseline = baseline_sum / (float)baseline_n; //Compute average of voltage points
       baseline_done = true; // Set baseline flag to true
-      sendLine("# BASELINE = " + String(baseline, 4));
+      Serial.print(F("# BASELINE = "));
+      Serial.println(baseline, 4);
     }
-
-    // Keep printing values while baselining
-    
-    return;
+    return false;
   }
 
-  // DETECTION Phase - Baseline done
-  float delta = vdiff - baseline; // in clean air it should be 0
+  float delta = vdiff - baseline;
   lastDelta = delta;
 
   if (calibrating)
@@ -98,17 +84,32 @@ void AcetoneSensor::update() {
       recommended_thresh = max(fabs(min_delta), fabs(max_delta)) * 3.0f;
       if (recommended_thresh < 0.002f) recommended_thresh = 0.002f;
 
-      sendLine("# calibration complete");
-      //msg = "CALIBRATION COMPLETE. Min delta: " + String(min_delta, 8) + 
-      //"Max delta " + String(max_delta, 8) + 
+      Serial.println(F("# calibration complete"));
+      //msg = "CALIBRATION COMPLETE. Min delta: " + String(min_delta, 8) +
+      //"Max delta " + String(max_delta, 8) +
       //Serial.print("Center offset: "); Serial.println(center, 8);
       //"New baseline: " + String(baseline, 8) +
       //Serial.print("Spread: "); Serial.println(spread, 8);
       //"Recommended threshold is " + String(recommended_thresh, 6);
-      
+
     }
-    return;
   }
+  return isReady();
+}
+
+
+void AcetoneSensor::update() {
+  if (!isReady()) return;
+
+  unsigned long t_now = millis();
+  if (t_now - t_last < SAMPLE_MS) return;
+  t_last = t_now;
+
+  float vdiff = readVoltage() * -1;
+
+  // DETECTION Phase - Baseline done
+  float delta = vdiff - baseline; // in clean air it should be 0
+  lastDelta = delta;
 
   // With updated threshold
   if (fabs(delta) > recommended_thresh) //if the volt reading - baseline is deviated so far from baseline
@@ -124,7 +125,7 @@ void AcetoneSensor::update() {
   {
     present = true; // update state
     clearCount = 0;
-    sendLine("# ACETONE DETECTED");
+    Serial.println(F("# ACETONE DETECTED"));
 
   }
 
@@ -139,7 +140,7 @@ void AcetoneSensor::update() {
     {
       present = false;
       clearCount = 0;
-      sendLine("# ACETONE CLEARED");
+      Serial.println(F("# ACETONE CLEARED"));
     }
   }
 

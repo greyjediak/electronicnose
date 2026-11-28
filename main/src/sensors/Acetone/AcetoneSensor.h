@@ -9,6 +9,8 @@ class AcetoneSensor
 public:
     void begin();
     void update();
+    void startBaseline();
+    bool baselineTick();
 
     float getDelta() const  { return lastDelta; }  // volts away from clean-air baseline
     bool  isPresent() const { return present; }    // acetone detected
@@ -47,12 +49,10 @@ private:
     unsigned long t_start = 0; // acetone sampling time start
     unsigned long t_last = 0;  // acetone sampling time last
 
-    bool sessionStarted = false;
     int clearCount = 0;
 
     float readVoltage();
     void resetSession();
-    void sendLine(const String& msg);
 };
 
 #endif
