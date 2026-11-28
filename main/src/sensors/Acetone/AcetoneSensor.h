@@ -11,6 +11,7 @@ public:
     void update();
     void startBaseline();
     bool baselineTick();
+    float getPpm() const;
 
     float getDelta() const  { return lastDelta; }  // volts away from clean-air baseline
     bool  isPresent() const { return present; }    // acetone detected

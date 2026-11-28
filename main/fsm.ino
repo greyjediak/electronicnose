@@ -147,10 +147,13 @@ void loop() {
             if (entering) {
                 screens::sensing(SENSE_TIME_MS / 1000);
                 a_peak_mv = 0; a_sum_mv = 0; a_n = 0; a_detected = false;
+                a_ppm = 0;
             }
             acetone.update();
             float mv = fabsf(acetone.getDelta()) * 1000.0f;
             if (mv > a_peak_mv) a_peak_mv = mv;
+            float ppm = acetone.getPpm();
+            if (ppm > a_ppm) a_ppm = ppm;
             a_sum_mv += mv; a_n++;
             if (acetone.isPresent()) a_detected = true;
             screens::sensingTick(elapsed(), SENSE_TIME_MS);
@@ -170,7 +173,7 @@ void loop() {
             if (entering) {
                 screens::saving();
                 char line[64];
-                snprintf(line, sizeof(line), "%lu,%.2f,%.2f,%d", millis(), a_peak_mv, a_n ? a_sum_mv / a_n : 0.0f, a_detected);
+                snprintf(line, sizeof(line), "%lu,%.2f,%.2f,%.2f,%d", millis(), a_peak_mv, a_n ? a_sum_mv / a_n : 0.0f, a_ppm, a_detected);
                 save_ok = UsbDrive::appendLine("/acetone.csv", line);
             }
             if (elapsed() < SAVE_ANIM_MS) {

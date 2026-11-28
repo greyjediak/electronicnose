@@ -3,6 +3,21 @@
 #include <Wire.h>
 #include "../../../pins.h"
 
+static const float CAL_MV[]  = {0.0f, 10.0f, 15.0f, 25.0f, 40.0f};
+static const float CAL_PPM[] = {0.0f, 2.43f, 6.07f, 7.29f, 9.72f};
+static const int   CAL_N     = sizeof(CAL_MV) / sizeof(CAL_MV[0]);
+
+float AcetoneSensor::getPpm() const {
+  float mv = fabsf(lastDelta) * 1000.0f;
+  if (mv <= CAL_MV[0]) return CAL_PPM[0];
+
+  int i = 1;
+  while (i < CAL_N - 1 && mv > CAL_MV[i]) i++;
+
+  float t = (mv - CAL_MV[i - 1]) / (CAL_MV[i] - CAL_MV[i - 1]);
+  return CAL_PPM[i - 1] + t * (CAL_PPM[i] - CAL_PPM[i - 1]);
+}
+
 float AcetoneSensor::readVoltage() {
     int16_t raw = ads.readADC_Differential_0_1(); // ADC Pins 0 and 1 are connected to the TGS
     return ads.computeVolts(raw);
