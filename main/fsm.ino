@@ -3,9 +3,9 @@
 #include "src/sensors/Hydrogen/HydrogenSensor.h"
 #include "src/sensors/Acetone/AcetoneSensor.h"
 #include "src/sensors/Ethanol/EthanolSensor.h"
-#include "ui/Gfx.h"
-#include "ui/Button.h"
-#include "ui/Screens.h"
+#include "src/ui/Gfx.h"
+#include "src/ui/Button.h"
+#include "src/ui/Screens.h"
 #include "src/UsbDrive.h"
 
 enum State : uint8_t {
@@ -19,7 +19,7 @@ enum State : uint8_t {
     MEAS,
     DONE,
     
-} state_t;
+};
 
 // sensors 
 AcetoneSensor acetone;
@@ -33,18 +33,30 @@ float h_ppm = 0.0f;
 float e_ppm = 0.0f;
 float c_ppm = 0.0f;
 
+// acetone value holders
+float a_peak_mv = 0.0f;
+float a_sum_mv  = 0.0f;
+uint32_t a_n    = 0;
+bool  a_detected = false;
+bool  save_ok    = false;
 
+
+uint8_t menuIndex = screens::MENU_RECORD;
 static const uint32_t HEAT_TIME_MS = 10000; // 10s now
 static const uint32_t SENSE_TIME_MS = 20000; // 20s now
+static const uint32_t BASELINE_TIME_MS = 15000;
+static const uint32_t SAVE_ANIM_MS = 1000;
 
 Button button (PIN_BUTTON, theme::HOLD_MS);
+
 State state_t = IDLE;
-State next_state;
-uint32_t time_now_ms = millis();
-uint32_t time_prev_ms;
+State next_state = IDLE;
+uint32_t state_start_ms;
 
 bool a_baseline_done = false;
 bool h_baseline_done = false;
+
+uint32_t elapsed();
 
 void setup () {
     UsbDrive::begin();
@@ -82,63 +94,98 @@ void loop() {
     UsbDrive::poll(); // poll usb changes
     const bool click = button.wasPressed();
     const bool hold  = button.wasHeld();
-    //time
-    time_now_ms = millis();
-    time_prev_ms = time_now_ms;
-    //switch states
-    state_t = next_state;
+
+    //state transition handling
+    const bool entering = (next_state != state_t);
+    if (entering) {
+        state_t = next_state;
+        state_start_ms = millis();
+    }
+
     switch (state_t) {
         case IDLE:
             // set all outputs to zero
             next_state = MENU;
+            break;
         case MENU:
-            uint8_t menuIndex = screens::MENU_RECORD;
-            screens::menu(menuIndex);
-            // option select
-            if (hold) {
-                if (menuIndex == screens::MENU_RECORD ? next_state = HEATING : next_state = MEM_ACCESS);
-                else  screens::menu(screens::MENU_COUNT);
-                return;
-            }
+            if (entering) screens::menu(menuIndex);
             // scroll/select options
             if (click) {
                 menuIndex = (menuIndex + 1) % screens::MENU_COUNT;
                 screens::menuSelect(menuIndex);
             }
-            screens::menuHoldTick(button.holdProgress());
+            screens::menuHoldTick(button.holdProgress()); // bar loading animation
+            // if button held to select an option
+            if (hold) {
+                next_state = (menuIndex == screens::MENU_RECORD) ? HEATING : MEM_ACCESS;
+            }
             break;
         case HEATING:
-            while (time_now_ms - time_prev_ms < HEAT_TIME_MS)
-            {
-                screens::heating();
-            }
-            next_state = BASELINING;
+            if (entering) screens::heating(); // heating screen
+            screens::heatingTick((float)elapsed() / HEAT_TIME_MS); // heating spinner progress
+            if (elapsed() >= HEAT_TIME_MS) next_state = BASELINING; // go to baselining state
             break;
         case BASELINING:
-            screens::baselining();
-            acetone.begin();
-            float a_baseline = acetone.baseline(false); // what
-            //float h_baseline
-            next_state = SENSING;
+            if (entering) {
+                screens::baselining();
+                acetone.startBaseline();
+            } 
+            hydrogen.update();
+            a_baseline_done  = acetone.baselineTick();
+            screens::baseliningTick((float)elapsed() / BASELINE_TIME_MS);
+            if (a_baseline_done) next_state = SENSING;
+            // TODO; add hydrogen baselining functionality to this state
             break;
         case MEM_ACCESS:
-            
+            if (entering) screens::memory();
+            if (click || hold) next_state = MENU;
+            break;
         case PROGRAMMING:
             // 
-        case SENSING:
-            acetone.update();
-        case MEAS:
-            // highest and average of acetone seen?
-        case DONE:
-            screens::done();
-            screens::saving();
-            if (UsbDrive.sizeKB() > 1024)
-            {
-                screens::saveFailed();
+            break;
+        case SENSING: {
+            if (entering) {
+                screens::sensing(SENSE_TIME_MS / 1000);
+                a_peak_mv = 0; a_sum_mv = 0; a_n = 0; a_detected = false;
             }
-            next_state = MENU;
+            acetone.update();
+            float mv = fabsf(acetone.getDelta()) * 1000.0f;
+            if (mv > a_peak_mv) a_peak_mv = mv;
+            a_sum_mv += mv; a_n++;
+            if (acetone.isPresent()) a_detected = true;
+            screens::sensingTick(elapsed(), SENSE_TIME_MS);
+            if (elapsed() >= SENSE_TIME_MS) next_state = MEAS;
+            break;
+        }
+        case MEAS: {
+            // highest and average of acetone seen?
+            if (entering) screens::metrics();
+            screens::Readings r = {};
+            r.acetoneMv = a_peak_mv;
+            screens::metricsTick(r);
+            if (click) next_state = DONE;
+            break;
+        }
+        case DONE:
+            if (entering) {
+                screens::saving();
+                char line[64];
+                snprintf(line, sizeof(line), "%lu,%.2f,%.2f,%d", millis(), a_peak_mv, a_n ? a_sum_mv / a_n : 0.0f, a_detected);
+                save_ok = UsbDrive::appendLine("/acetone.csv", line);
+            }
+            if (elapsed() < SAVE_ANIM_MS) {
+                screens::savingTick((float)elapsed() / SAVE_ANIM_MS);
+            } 
+            else if (elapsed() < SAVE_ANIM_MS + 50) {
+                if (save_ok) screens::done(); else screens::saveFailed(1.0f);
+            }
+            if (click) next_state = MENU;
+            break;
         default:
             next_state = IDLE;
+            break;
          // do stuff, idle screen
     }
 }
+
+uint32_t elapsed() {return millis() - state_start_ms;}
