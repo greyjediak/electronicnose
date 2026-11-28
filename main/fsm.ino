@@ -25,8 +25,9 @@ enum State : uint8_t {
 AcetoneSensor acetone;
 HydrogenSensor hydrogen;
 CO2Sensor co2;
-EthanolSensor ethanol;
+EthanolSensor ethanol(co2); // TODO; make sure this is correct
 
+// variables for ppm results
 float a_ppm = 0.0f;
 float h_ppm = 0.0f;
 float e_ppm = 0.0f;
@@ -44,6 +45,34 @@ uint32_t time_prev_ms;
 
 bool a_baseline_done = false;
 bool h_baseline_done = false;
+
+void setup () {
+    UsbDrive::begin();
+
+    Serial.begin(115200);
+
+    uint32_t t0 = millis();
+    while (!Serial && (millis() - t0) < 2000)
+    {
+        delay(10);
+    }
+
+    Wire.begin();
+    Wire.setClock(I2C_CLOCK_HZ);   // I2C at 400 kHz (supported by every sensor here)
+    delay(100);              // give the I2C sensors a moment to finish powering up
+
+    gfx::begin();
+    button.begin();
+    screens::splash();
+
+    co2.begin();
+    hydrogen.begin();
+    acetone.begin();
+    ethanol.begin();
+    Serial.println("ms,temp_C,rh_pct,co2_ppm,h2_ppm,ethanol_ppm,acetone_dV,acetone_present,acetone_ready,chamber_clear");
+
+    next_state = IDLE;
+}
 
 void loop() {
 
