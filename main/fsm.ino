@@ -6,6 +6,7 @@
 #include "ui/Gfx.h"
 #include "ui/Button.h"
 #include "ui/Screens.h"
+#include "src/UsbDrive.h"
 
 enum State : uint8_t {
     IDLE,
@@ -26,6 +27,12 @@ HydrogenSensor hydrogen;
 CO2Sensor co2;
 EthanolSensor ethanol;
 
+float a_ppm = 0.0f;
+float h_ppm = 0.0f;
+float e_ppm = 0.0f;
+float c_ppm = 0.0f;
+
+
 static const uint32_t HEAT_TIME_MS = 10000; // 10s now
 static const uint32_t SENSE_TIME_MS = 20000; // 20s now
 
@@ -42,6 +49,8 @@ void loop() {
 
     // Check button status
     button.update();
+
+    UsbDrive::poll(); // poll usb changes
     const bool click = button.wasPressed();
     const bool hold  = button.wasHeld();
     //time
@@ -77,15 +86,28 @@ void loop() {
             next_state = BASELINING;
             break;
         case BASELINING:
+            screens::baselining();
+            acetone.begin();
             float a_baseline = acetone.baseline(false); // what
             //float h_baseline
-            wh
-
+            next_state = SENSING;
+            break;
         case MEM_ACCESS:
+            
         case PROGRAMMING:
+            // 
         case SENSING:
+            acetone.update();
         case MEAS:
+            // highest and average of acetone seen?
         case DONE:
+            screens::done();
+            screens::saving();
+            if (UsbDrive.sizeKB() > 1024)
+            {
+                screens::saveFailed();
+            }
+            next_state = MENU;
         default:
             next_state = IDLE;
          // do stuff, idle screen
