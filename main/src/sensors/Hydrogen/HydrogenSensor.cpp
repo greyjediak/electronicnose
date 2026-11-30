@@ -24,7 +24,7 @@ void HydrogenSensor::begin()
     {
         samples[i] = first;
     }
-    sum = (unit_32)first * AVG_SAMPLES;
+    sum = (uint32_t)first * AVG_SAMPLES;
     idx = 0;
  
     Serial.print(F("# H2: ADC bits "));
