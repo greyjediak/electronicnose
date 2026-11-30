@@ -10,6 +10,7 @@ class HydrogenSensor {
 
     float getPpm() const { return ppm; }
     float getVolts() const { return avgVolts; }
+    float getRaw() const { return avgRaw; }
 
     private: 
     static const uint8_t  ANALOG_PIN       = A3;     // Defining our analog input pin variable
@@ -23,7 +24,7 @@ class HydrogenSensor {
 
     uint32_t ADC_MAX = (1UL << ADC_BITS) - 1UL; //Defining the max reading from our adc
  
-    uint32_t samples[AVG_SAMPLES];
+    uint32_t samples[AVG_SAMPLES] = {0};
     uint32_t sum = 0;
     uint32_t idx = 0;
     uint32_t lastSampleMs = 0;

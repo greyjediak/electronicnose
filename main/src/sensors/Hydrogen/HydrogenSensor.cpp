@@ -61,7 +61,7 @@ void HydrogenSensor::update()
         sum += raw;
         idx = (idx + 1) % AVG_SAMPLES;
  
-        avgRaw = (float)sum / (float)AVG_SAMPLES;   // float, no truncation
+        avgRaw = static_cast<float>(sum / AVG_SAMPLES);   // float, no truncation
         avgVolts = rawToVolts(avgRaw);
         ppm = VoltsToPPM(avgVolts, reference);
     }
@@ -84,7 +84,7 @@ void HydrogenSensor::update()
  
 float HydrogenSensor::VoltsToPPM(float Volts, float reference) const
 {
-    return fabsf(Volts - reference) / 0.002f;
+    return fabsf(Volts - reference) / 0.002;
 }
  
 float HydrogenSensor::rawToVolts(float raw) const

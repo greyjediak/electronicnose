@@ -46,7 +46,7 @@ void setup()
 
     if (Serial)
     {
-        Serial.println("ms,temp_C,rh_pct,co2_ppm,h2_ppm,ethanol_ppm,acetone_dV,acetone_present,acetone_ready,chamber_clear");
+        Serial.println("ms,temp_C,rh_pct,co2_ppm,h2_raw,h2_volts,h2_ppm,ethanol_ppm,acetone_dV,acetone_present,acetone_ready,chamber_clear");
     }
 }
 
@@ -106,7 +106,13 @@ void loop()
         csvRow += String(co2.getPpm(), 0);
         csvRow += ',';
 
-        csvRow += String(h2.getPpm(), 2);
+        csvRow += String(h2.getRaw(), 2);
+        csvRow += ',';
+
+        csvRow += String(h2.getVolts(), 4);
+        csvRow += ',';
+
+        csvRow += String(h2.getPpm(), 4);
         csvRow += ',';
 
         csvRow += String(ethanol.getPpm(), 2);
