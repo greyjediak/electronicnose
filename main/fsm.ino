@@ -18,7 +18,6 @@ enum State : uint8_t {
     SENSING,
     MEAS,
     DONE,
-    
 };
 
 // sensors 
