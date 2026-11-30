@@ -4,36 +4,16 @@
 #include "src/sensors/Acetone/AcetoneSensor.h"
 #include "src/sensors/Ethanol/EthanolSensor.h"
 
-#include "src/storage/DataLogger.h"
-
 CO2Sensor co2;
 EthanolSensor ethanol(co2);
 AcetoneSensor acetone;
 HydrogenSensor h2;
-
-DataLogger logger;
 
 static const uint32_t PRINT_MS = 1000; // one CSV row per second
 
 void setup()
 {
     Serial.begin(115200);
-
-    // Initialize onboard QSPI flash
-    bool loggerReady = logger.begin();
-
-    // USB messages are optional
-    if (Serial)
-    {
-        if (loggerReady)
-        {
-            Serial.println("# QSPI logger initialized successfully");
-        }
-        else
-        {
-            Serial.println("# ERROR: QSPI logger initialization failed");
-        }
-    }
 
     Wire.begin();
     Wire.setClock(400000);
@@ -53,31 +33,6 @@ void setup()
 
 void loop()
 {
-    // Check for USB export command
-    // This does not affect battery-powered logging.
-    if (Serial && Serial.available())
-    {
-        char command = Serial.peek();
-
-        if (command == 'e' || command == 'E')
-        {
-            Serial.read();
-
-            Serial.println("# Exporting stored CSV data...");
-
-            if (logger.exportCSV(Serial))
-            {
-                Serial.println("# Export complete");
-            }
-            else
-            {
-                Serial.println("# ERROR: CSV export failed");
-            }
-
-            return;
-        }
-    }
-
     // Update sensors
     co2.update();
     h2.update();
@@ -128,19 +83,6 @@ void loop()
         csvRow += ',';
 
         csvRow += String(co2.isChamberClear() ? 1 : 0);
-
-        // Save readings to onboard QSPI flash
-        static bool loggerErrorReported = false;
-
-        if (!logger.logLine(csvRow.c_str()) && !loggerErrorReported)
-        {
-            if (Serial)
-            {
-                Serial.println("# ERROR: Could not save data to QSPI flash");
-            }
-
-            loggerErrorReported = true;
-        }
 
         // Print readings only when USB is connected
         if (Serial)
