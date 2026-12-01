@@ -10,7 +10,7 @@
 //  First run on a fresh/raw flash: Windows will say the drive needs
 //  formatting -- either click Format (FAT) there, or send F here.
 // =====================================================================
-#include "src/UsbDrive.h"
+#include "../src/storage/UsbDrive.h"
 
 static const char* LOG_PATH = "log.csv";
 static const char* CSV_HEADER =
