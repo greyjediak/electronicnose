@@ -91,3 +91,15 @@ to memory.
   = plain all-sensor CSV logger over Serial (1 row/s, no screens/button) for bench testing; it pulls
   the sensor .cpp files in via sensortest/src/sensors_link.cpp. Never put two .ino files with
   setup()/loop() in the same folder -- Arduino concatenates them into one sketch.
+- Desktop UI simulator (2026-12-01): main/sim/ compiles the real src/ui code + Adafruit_GFX with
+  g++ (MSYS2 ucrt64) against stub headers (sim/stubs/: fake Arduino.h/String, ST7789 = RAM
+  framebuffer) and records a video with ffmpeg: `sh main/sim/make_video.sh`. sim.cpp mirrors
+  main.ino's state machine with a scripted button + fake sensor values on a virtual clock -- keep
+  it in sync when main.ino's flow changes. Not compiled by Arduino (outside src/).
+- Rev B board bring-up (2026-12-03): Seeed core 1.1.12's XIAO nRF52840 Plus variant has D17 and
+  D19 SWAPPED vs Seeed's official pinout (core D17 -> P1.07, D19 -> P1.03; official D17 = P1.03).
+  The button sits on the D17 pad (P1.03), so pins.h uses PIN_BUTTON = D19. D11-D16, D18 match.
+  Load switch U2 (TPS22919, ON = D7) is unpopulated and bridged on rev B, so the sensor 3.3V rail
+  is always on; firmware still drives D7 HIGH for boards that have U2. Buzzer U11 (CPT-7502,
+  external-drive piezo, 6 kHz resonant) is on D2: tone(PIN_BUZZER, 6000).
+  Test sketches: main/i2cscan (I2C bus + pin continuity check), main/lcdtest (TFT chip-select finder).
