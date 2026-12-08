@@ -11,6 +11,7 @@ class EthanolSensor {
     explicit EthanolSensor(const CO2Sensor& co2Sensor) : co2(co2Sensor) {}
     void begin();
     void update();
+    void baseline();
 
     float getPpm() const { return total; } 
     float getCurrentPpm() const { return currentPpm; }
@@ -20,8 +21,8 @@ class EthanolSensor {
     SensirionI2CSgp40 sgp40;
     const CO2Sensor&  co2;   // source of temperature / humidity (read-only)
 
-    uint16_t srawVoc = 0;
-    int32_t room = 31500;
+    uint16_t srawVoc;
+    int32_t room;
 
     static const int AVG_N = 100;
     int count = 0;

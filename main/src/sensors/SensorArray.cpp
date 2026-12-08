@@ -23,6 +23,7 @@ void SensorArray::startBaseline()
 {
     acetone.startBaseline();
     acetoneBaselining = true;
+    ethanol.baseline();
 }
 
 GasPpm SensorArray::ppm() const
