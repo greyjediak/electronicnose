@@ -14,8 +14,9 @@ void SensorArray::update()
     hydrogen.update();
     ethanol.update();
 
-    if (acetone.isReady())      acetone.update();
-    else if (acetoneBaselining) acetone.baselineTick();
+    if (acetone.isReady()) acetone.update();
+    else if (acetoneBaselining && acetone.baselineTick())
+        hydrogen.zero();   // acetone baseline just finished: zero H2 in the same clean air
 }
 
 void SensorArray::startBaseline()

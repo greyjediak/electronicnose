@@ -27,8 +27,9 @@ public:
     void begin();
     void update();
 
-    void startBaseline();                          // acetone clean-air baseline + noise calibration
+    void startBaseline();                          // acetone clean-air baseline + noise calibration; H2 zeroed at the end
     bool baselineDone() const { return acetone.isReady(); }
+    static constexpr uint32_t baselineMs() { return AcetoneSensor::baselineMs(); }
 
     GasPpm ppm() const;
     float  acetoneMv() const { return max(0.0f, acetone.getResponse()) * 1000.0f; } // acetone direction only
