@@ -10,10 +10,32 @@ AcetoneSensor acetone;
 HydrogenSensor h2;
 
 static const uint32_t PRINT_MS = 1000; // one CSV row per second
+static const uint16_t BUZZ_HZ  = 6000;
+
+void buttonBuzzer()
+{
+    static bool wasDown = false;
+    static uint32_t lastChange = 0;
+    bool down = digitalRead(PIN_BUTTON) == LOW;
+    if (down == wasDown || millis() - lastChange < 20) return;
+    wasDown = down;
+    lastChange = millis();
+    if (down) { tone(PIN_BUZZER, BUZZ_HZ); Serial.println(F("# BUTTON DOWN")); }
+    else      { noTone(PIN_BUZZER);        Serial.println(F("# BUTTON UP")); }
+}
 
 void setup()
 {
     Serial.begin(115200);
+    uint32_t t0 = millis();
+    while (!Serial && (millis() - t0) < 2000) delay(10);
+
+    pinMode(PIN_LOAD_SW, OUTPUT);
+    digitalWrite(PIN_LOAD_SW, HIGH);
+    delay(50);
+
+    pinMode(PIN_BUTTON, INPUT_PULLUP);
+    pinMode(PIN_BUZZER, OUTPUT);
 
     Wire.begin();
     Wire.setClock(I2C_CLOCK_HZ);   // I2C at 400 kHz (supported by every sensor here)
@@ -28,7 +50,7 @@ void setup()
 
     if (Serial)
     {
-        Serial.println("ms,temp_C,rh_pct,co2_ppm,h2_raw,h2_volts,h2_ppm,ethanol_ppm,acetone_dV,acetone_present,acetone_ready,chamber_clear");
+        Serial.println("ms,temp_C,rh_pct,co2_ppm,h2_raw,h2_volts,h2_ppm,ethanol_ppm,acetone_dV,acetone_ppm,acetone_present,acetone_ready,chamber_clear,acetone_baseline_V");
     }
 }
 
@@ -37,10 +59,16 @@ void loop()
 {
     // Update sensors
     co2.update();
+    if (Serial.peek() == 'b')
+    {
+        Serial.read();
+        acetone.startBaseline();
+    }
     h2.update();
     if (acetone.isReady()) acetone.update();
     else acetone.baselineTick();
     ethanol.update();
+    buttonBuzzer();
 
     static uint32_t lastPrint = 0;
 
@@ -79,6 +107,9 @@ void loop()
         csvRow += String(acetone.getDelta(), 4);
         csvRow += ',';
 
+        csvRow += String(acetone.getPpm(), 2);
+        csvRow += ',';
+
         csvRow += String(acetone.isPresent() ? 1 : 0);
         csvRow += ',';
 
@@ -86,6 +117,9 @@ void loop()
         csvRow += ',';
 
         csvRow += String(co2.isChamberClear() ? 1 : 0);
+        csvRow += ',';
+
+        csvRow += String(acetone.getBaseline(), 4);
 
         // Print readings only when USB is connected
         if (Serial)

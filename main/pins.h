@@ -10,6 +10,8 @@
 //                    UART Serial1 TX = D6, RX = D7 (free if unused)
 //    On-board QSPI flash (2 MB) uses internal pins -- not on the headers.
 // =====================================================================
+
+// URGENT
 #ifndef ENOSE_PINS_H
 #define ENOSE_PINS_H
 
@@ -37,7 +39,7 @@
 // LCD header JLCD1: MISO (pin 5) also goes to D9; CCS (SD card, pin 10) unused.
 #define PIN_TFT_BL           D0          // header pin 11 "Lite"
 #define PIN_TFT_DC           D1          // header pin 9 "D/C"
-#define PIN_TFT_CS           D2          // header pin 7 "TCS" tied to GND (always selected)
+#define PIN_TFT_CS           D11          // header pin 7 "TCS" tied to GND (always selected)
 #define PIN_TFT_RST          -1          // not on a GPIO
 
 // For size and color related settings, check the /graphics folder.
@@ -45,15 +47,16 @@
 // ---------------------------------------------------------------------
 //  User interface
 // ---------------------------------------------------------------------
-#define PIN_BUTTON           D6          // PTS1 to GND, uses INPUT_PULLUP
-#define PIN_BUZZER           -1          // U11 CPT-7502 beeper
+// The button is on the pad Seeed labels "D17" (P1.03). Seeed core 1.1.12 swaps
+// D17/D19 vs the official pinout (core D17 = P1.07, core D19 = P1.03), so the
+// constant to use here is D19. Do NOT change this to D17.
+#define PIN_BUTTON           D19         // PTS1 to GND, uses INPUT_PULLUP
+#define PIN_BUZZER           D2          // U11 CPT-7502 beeper
 
 // ---------------------------------------------------------------------
 //  Power
 // ---------------------------------------------------------------------
 #define PIN_LOAD_SW          D7          // LD_SW_CTRL -- load switch enable
-
-// Free: D11-D19 (back pads)
 
 // ---------------------------------------------------------------------
 //  Build-time check: fails compilation if two signals share a pin.

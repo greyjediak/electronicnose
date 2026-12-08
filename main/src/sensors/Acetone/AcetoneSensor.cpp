@@ -3,8 +3,8 @@
 #include <Wire.h>
 #include "../../../pins.h"
 
-static const float CAL_MV[]  = {0.0f, 10.0f, 15.0f, 25.0f, 40.0f};
-static const float CAL_PPM[] = {0.0f, 2.43f, 6.07f, 7.29f, 9.72f};
+static const float CAL_MV[]  = {0.0f, 10.1f, 18.0f, 32.1f, 45.0f, 68.9f, 123.0f};
+static const float CAL_PPM[] = {0.0f, 0.5f, 1.0f, 2.0f, 3.0f, 5.0f, 10.0f};
 static const int   CAL_N     = sizeof(CAL_MV) / sizeof(CAL_MV[0]);
 
 float AcetoneSensor::getPpm() const {

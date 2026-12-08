@@ -12,3 +12,6 @@
 */.vscode
 *.json
 *.yaml 
+
+## Other
+*/sim

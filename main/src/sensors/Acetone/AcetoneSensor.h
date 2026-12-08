@@ -16,12 +16,13 @@ public:
     float getDelta() const  { return lastDelta; }  // volts away from clean-air baseline
     bool  isPresent() const { return present; }    // acetone detected
     bool  isReady() const   { return baseline_done && !calibrating; }
+    float getBaseline() const { return baseline; }
 
 private:
     Adafruit_ADS1115 ads;
 
     // Gain setting, can be reduced
-    static const adsGain_t GAIN_SETTING = GAIN_SIXTEEN;
+    static const adsGain_t GAIN_SETTING = GAIN_FOUR;
     static const unsigned long SAMPLE_MS = 500;    // 20 Hz
     static const unsigned long BASELINE_MS = 5000; // Get baseline for 5 secs
 

@@ -14,7 +14,7 @@ enum State : uint8_t {
     MENU,
     BASELINING,
     MEM_ACCESS,
-    PROGRAMMING, //     needed?
+    PROGRAMMING, 
     SENSING,
     MEAS,
     DONE,
@@ -24,7 +24,7 @@ enum State : uint8_t {
 AcetoneSensor acetone;
 HydrogenSensor hydrogen;
 CO2Sensor co2;
-EthanolSensor ethanol(co2); // TODO; make sure this is correct
+EthanolSensor ethanol(co2); 
 
 // variables for ppm results
 float a_ppm = 0.0f;
@@ -67,6 +67,10 @@ void setup () {
     {
         delay(10);
     }
+
+    pinMode(PIN_LOAD_SW, OUTPUT);
+    digitalWrite(PIN_LOAD_SW, HIGH);
+    delay(50);
 
     Wire.begin();
     Wire.setClock(I2C_CLOCK_HZ);   // I2C at 400 kHz (supported by every sensor here)
