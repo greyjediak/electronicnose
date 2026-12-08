@@ -65,7 +65,12 @@ void CO2Sensor::update()
         return;
     }
 
-    co2Ppm = co2Pct * 10000.0f; //convert percentage into ppm
+    co2RawPpm = co2Pct * 10000.0f; //convert percentage into ppm
+
+    //apply calibration equation from chamber tests, dont report below 0 ppm
+    co2Ppm = CAL_SLOPE * co2RawPpm + CAL_OFFSET_PPM;
+    if (co2Ppm < 0.0f)
+        co2Ppm = 0.0f;
 
     //clear detetction goes off if its below the threhold continously for 10 seconds
     if (co2Pct <= clearThreshold)
