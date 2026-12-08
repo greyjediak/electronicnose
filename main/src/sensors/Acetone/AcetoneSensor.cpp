@@ -8,8 +8,10 @@ static const float CAL_PPM[] = {0.0f, 0.5f, 1.0f, 2.0f, 3.0f, 5.0f, 10.0f};
 static const int   CAL_N     = sizeof(CAL_MV) / sizeof(CAL_MV[0]);
 
 float AcetoneSensor::getPpm() const {
-  float mv = fabsf(lastDelta) * 1000.0f;
-  if (mv <= CAL_MV[0]) return CAL_PPM[0];
+  // Only the acetone direction counts, and nothing below the detection threshold.
+  float resp = getResponse();
+  if (resp < recommended_thresh) return 0.0f;
+  float mv = resp * 1000.0f;
 
   int i = 1;
   while (i < CAL_N - 1 && mv > CAL_MV[i]) i++;
@@ -96,10 +98,13 @@ bool AcetoneSensor::baselineTick() {
     {
       calibrating = false; // Calibrating complete
 
-      recommended_thresh = max(fabs(min_delta), fabs(max_delta)) * 3.0f;
-      if (recommended_thresh < 0.002f) recommended_thresh = 0.002f;
+      recommended_thresh = max(fabs(min_delta), fabs(max_delta)) * NOISE_MULT;
+      if (recommended_thresh < THRESH_MIN_V) recommended_thresh = THRESH_MIN_V;
 
-      Serial.println(F("# calibration complete"));
+      Serial.print(F("# calibration complete, noise(mV) = "));
+      Serial.print(max(fabs(min_delta), fabs(max_delta)) * 1000.0f, 2);
+      Serial.print(F(", threshold(mV) = "));
+      Serial.println(recommended_thresh * 1000.0f, 2);
       //msg = "CALIBRATION COMPLETE. Min delta: " + String(min_delta, 8) +
       //"Max delta " + String(max_delta, 8) +
       //Serial.print("Center offset: "); Serial.println(center, 8);
@@ -126,8 +131,17 @@ void AcetoneSensor::update() {
   float delta = vdiff - baseline; // in clean air it should be 0
   lastDelta = delta;
 
-  // With updated threshold
-  if (fabs(delta) > recommended_thresh) //if the volt reading - baseline is deviated so far from baseline
+  const float resp = ACETONE_SIGN * delta;       // + = toward acetone
+  const float CLEAR_THRESH = recommended_thresh * 0.8f;
+
+  // Rolling clean-air baseline: follow slow drift (either direction) while no acetone is seen.
+  if (!present && resp < CLEAR_THRESH)
+  {
+    baseline += (vdiff - baseline) * ((float)SAMPLE_MS / BASELINE_TAU_MS);
+  }
+
+  // Only a move in the acetone direction counts as a hit
+  if (resp > recommended_thresh)
   {
     hitCount++; // increment number of hits taken
   }
@@ -144,14 +158,13 @@ void AcetoneSensor::update() {
 
   }
 
-  // Hysteresis 
-  const float CLEAR_THRESH = recommended_thresh * 0.8f;
+  // Hysteresis
   if (present)
   {
-    if (fabsf(delta) < CLEAR_THRESH) clearCount++;
+    if (resp < CLEAR_THRESH) clearCount++;
     else clearCount = 0;
 
-    if (clearCount >= 10)
+    if (clearCount >= CLEAR_COUNT)
     {
       present = false;
       clearCount = 0;

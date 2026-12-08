@@ -105,3 +105,9 @@ to memory.
   Test sketches live in main/peripherals/ (each its own sketch, outside src/ so main.ino never
   compiles them): i2cscan (I2C bus + pin continuity check), lcdtest (TFT chip-select finder),
   buttontest (back-pad button finder + buzzer). They include pins.h as "../../pins.h".
+- Sensors in main.ino (2026-12-07): main.ino talks to src/sensors/SensorArray.* (owns CO2+SHT41, H2,
+  ethanol, acetone; update() every loop in EVERY state; ppm() -> GasPpm for the UI) and
+  src/sensors/Session.* (peak/mean per gas over SENSING). The metrics screen shows the session PEAK
+  ppm of each gas (screens::Readings.acetonePpm -- acetone is shown in ppm now, not mV).
+  For calibration, main.ino streams one CSV row/s over USB serial in every state, with a "state"
+  column (header in SensorArray::printCsvHeader). Keep that stream until calibration is finished.
