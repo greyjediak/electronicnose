@@ -69,33 +69,5 @@ void CO2Sensor::update()
 
     //apply calibration equation from chamber tests, dont report below 0 ppm
     co2Ppm = CAL_SLOPE * co2RawPpm + CAL_OFFSET_PPM;
-    if (co2Ppm < 0.0f)
-        co2Ppm = 0.0f;
-
-    //clear detetction goes off if its below the threhold continously for 10 seconds
-    if (co2Pct <= clearThreshold)
-    {
-        if (!isClearing)
-        {
-            //First time a sample appears under threshold start 10s timer
-            clearStartTime = millis();
-            isClearing = true;
-        }
-
-        // Check if 10,000 ms (10 seconds) have passed
-        if (millis() - clearStartTime >= 10000)
-        {
-            chamberClear = true;
-        }
-    }
-    else
-    {
-        // If the CO2 goes above the threshold, reset the timer
-        if (isClearing)
-        {
-            isClearing = false;
-            chamberClear = false;
-        }
-    }
 
 }

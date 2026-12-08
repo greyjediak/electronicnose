@@ -37,11 +37,6 @@ private:
     unsigned long lastRead = 0; //millis() of the last read cycle
     static const unsigned long READ_MS = 250;
 
-    unsigned long clearStartTime = 0; // Stores when the chamber first looked clear
-    bool isClearing = false;          // Tracks if we are currently in the 10-second countdown
-    bool chamberClear = false;
-    float clearThreshold = 0.10;      // Target "clear" ppm/percentage
-
 };
 
 

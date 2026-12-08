@@ -37,7 +37,7 @@ GasPpm SensorArray::ppm() const
 void SensorArray::printCsvHeader(Print& out)
 {
     out.println(F("ms,state,temp_C,rh_pct,co2_ppm,h2_raw,h2_volts,h2_ppm,ethanol_ppm,"
-                  "acetone_dV,acetone_ppm,acetone_present,acetone_ready,chamber_clear,acetone_baseline_V"));
+                  "acetone_dV,acetone_ppm,acetone_present,acetone_ready,acetone_baseline_V"));
 }
 
 void SensorArray::printCsvRow(Print& out, const char* state) const
@@ -50,6 +50,6 @@ void SensorArray::printCsvRow(Print& out, const char* state) const
              ethanol.getPpm(),
              acetone.getDelta(), acetone.getPpm(),
              acetone.isPresent() ? 1 : 0, acetone.isReady() ? 1 : 0,
-             co2.isChamberClear() ? 1 : 0, acetone.getBaseline());
+             acetone.getBaseline());
     out.println(row);
 }
