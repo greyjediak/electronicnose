@@ -24,6 +24,12 @@ private:
 
     float co2Ppm = 0.0f;
 
+    //calibration from baking soda + 60mL vinegar tests in 6.6 L chamber
+    //expected_ppm = CAL_SLOPE * measured_ppm + CAL_OFFSET_PPM  (R^2 = 0.99935)
+    //Fitted over roughly 4,000 - 112,500 ppm raw; values outside this are extrapolated.
+    static constexpr float CAL_SLOPE = 0.975782f;
+    static constexpr float CAL_OFFSET_PPM = 8530.63f;
+
     //Established first sets of values for the Rh/T sensor for the ethanol sensor
     float sht4xTemp = 25.0f;
     float sht4xRh = 50.0f;
@@ -36,7 +42,6 @@ private:
     bool chamberClear = false;
     float clearThreshold = 0.10;      // Target "clear" ppm/percentage
 
-   
 };
 
 
