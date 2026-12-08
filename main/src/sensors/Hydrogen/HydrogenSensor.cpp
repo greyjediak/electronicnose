@@ -72,14 +72,19 @@ void HydrogenSensor::update()
         int c = Serial.read();
         if (c == 'z' || c == 'Z')
         {
-            reference = avgVolts;
-            ppm = 0.0f;
-
-            Serial.print(F("# H2 Reference Reset: "));
-            Serial.print(reference, 4);
-            Serial.println(F(" V"));
+            zero();
         }
     }
+}
+
+void HydrogenSensor::zero()
+{
+    reference = avgVolts;
+    ppm = 0.0f;
+
+    Serial.print(F("# H2 Reference Reset: "));
+    Serial.print(reference, 4);
+    Serial.println(F(" V"));
 }
  
 float HydrogenSensor::VoltsToPPM(float Volts, float reference) const

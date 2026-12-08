@@ -13,23 +13,35 @@ public:
     bool baselineTick();
     float getPpm() const;
 
-    float getDelta() const  { return lastDelta; }  // volts away from clean-air baseline
+    float getDelta() const  { return lastDelta; }  // volts away from clean-air baseline (signed, raw)
+    float getResponse() const { return ACETONE_SIGN * lastDelta; } // volts in the acetone direction (+ = acetone)
     bool  isPresent() const { return present; }    // acetone detected
     bool  isReady() const   { return baseline_done && !calibrating; }
     float getBaseline() const { return baseline; }
+    float getThreshold() const { return recommended_thresh; }
+    static constexpr unsigned long baselineMs() { return BASELINE_MS + CALIB_MS; } // clean-air average + noise calibration
 
 private:
     Adafruit_ADS1115 ads;
 
     // Gain setting, can be reduced
     static const adsGain_t GAIN_SETTING = GAIN_FOUR;
-    static const unsigned long SAMPLE_MS = 500;    // 20 Hz
+    static const unsigned long SAMPLE_MS = 500;    // 2 Hz
     static const unsigned long BASELINE_MS = 5000; // Get baseline for 5 secs
 
-    // TO be tuned after seeing noise level in clean air
-    static constexpr float THRESH_V = 0.003f; // amount that delta must move away from 0 before it's considered "real event"
-    static const int CONFIRM_COUNT = 5;   // requires 5 consecutive hts
-    float recommended_thresh = 0.002f;
+    // ---------------- TUNING ----------------
+    // Direction acetone moves delta. We read vdiff = VREF - VRL; acetone lowers Rs, raises VRL,
+    // so delta goes NEGATIVE -> -1. If acetone_dV goes POSITIVE when you expose acetone, set +1.
+    static constexpr float ACETONE_SIGN = -1.0f;
+    static constexpr float NOISE_MULT   = 3.0f;    // threshold = NOISE_MULT x clean-air noise...
+    static constexpr float THRESH_MIN_V = 0.005f;  // ...but never below this (5 mV ~ 0.25 ppm)
+    // Clean-air drift tracking: while below threshold, baseline follows the reading with this
+    // time constant. Long enough that a 20 s breath barely moves it, short enough to follow warm-up drift.
+    static constexpr float BASELINE_TAU_MS = 60000.0f;
+    static const int CONFIRM_COUNT = 5;   // requires 5 consecutive hits (2.5 s)
+    static const int CLEAR_COUNT   = 10;  // 10 consecutive readings below 80% of threshold to clear
+    // ----------------------------------------
+    float recommended_thresh = THRESH_MIN_V;
 
     // Baseline variables
     float baseline = 0.0f;      // average clean air voltage

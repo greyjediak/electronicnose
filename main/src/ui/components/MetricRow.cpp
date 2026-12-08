@@ -13,9 +13,11 @@ void MetricRow::drawLabel()
 
 void MetricRow::eraseAbove()
 {
-    // Strip above the bar that holds the arrow and the value text (the label
-    // starts below this strip, so it isn't touched).
-    tft.fillRect(0, barTop - 11, tft.width(), 10, theme::BG);
+    // Strip above the bar that holds the arrow and the value text. It starts
+    // just left of the bar (the arrow is 9 px wide, centered on the fill end)
+    // so it never touches the label, whose tall letters reach into this strip.
+    const int16_t x = BAR_X - 5;
+    tft.fillRect(x, barTop - 11, tft.width() - x, 10, theme::BG);
 }
 
 void MetricRow::drawEmpty()
