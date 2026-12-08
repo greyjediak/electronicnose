@@ -25,7 +25,7 @@ Session     session;   // peak / mean of each gas over one breath
 bool save_ok = false;
 
 uint8_t menuIndex = screens::MENU_RECORD;
-static const uint32_t HEAT_TIME_MS = 60000; // 60s now
+static const uint32_t HEAT_TIME_MS = 60000; // NOTE: the acetone sensor estimated heating time is ~5 mins, or when the bridge voltage gets up to ~0.33V
 static const uint32_t SENSE_TIME_MS = 10000; // 10s now
 static const uint32_t BASELINE_TIME_MS = 15000;
 static const uint32_t SAVE_ANIM_MS = 1000;

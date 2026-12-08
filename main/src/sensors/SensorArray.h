@@ -31,7 +31,7 @@ public:
     bool baselineDone() const { return acetone.isReady(); }
 
     GasPpm ppm() const;
-    float  acetoneMv() const { return fabsf(acetone.getDelta()) * 1000.0f; }
+    float  acetoneMv() const { return max(0.0f, acetone.getResponse()) * 1000.0f; } // acetone direction only
     bool   acetonePresent() const { return acetone.isPresent(); }
 
     static void printCsvHeader(Print& out);

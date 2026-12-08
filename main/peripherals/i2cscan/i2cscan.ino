@@ -2,7 +2,7 @@
 // connection still sees it. Expected: 0x29 STC31, 0x44 SHT41, 0x48 ADS1115, 0x59 SGP40.
 // LED blinks once per loop: if it blinks but nothing prints, it's the USB side;
 // if "scanning..." prints and then nothing, the I2C bus is stuck.
-#include "../pins.h"
+#include "../../pins.h"
 #include <Wire.h>
 
 void say(const __FlashStringHelper *s) { Serial.println(s); Serial.flush(); }
