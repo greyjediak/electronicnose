@@ -4,8 +4,8 @@
 // Phase B: one back pad LOW at a time; the screen shows "CS = Dxx" only when the
 //          LOW pad is the real TCS. Serial prints the same.
 // Back pads are otherwise unconnected or the button (to GND), so driving them is safe.
-#include "../pins.h"
-#include "../graphics/display_config.h"
+#include "../../pins.h"
+#include "../../graphics/display_config.h"
 #include <SPI.h>
 #include <Adafruit_GFX.h>
 #include <Adafruit_ST7789.h>

@@ -102,4 +102,6 @@ to memory.
   Load switch U2 (TPS22919, ON = D7) is unpopulated and bridged on rev B, so the sensor 3.3V rail
   is always on; firmware still drives D7 HIGH for boards that have U2. Buzzer U11 (CPT-7502,
   external-drive piezo, 6 kHz resonant) is on D2: tone(PIN_BUZZER, 6000).
-  Test sketches: main/i2cscan (I2C bus + pin continuity check), main/lcdtest (TFT chip-select finder).
+  Test sketches live in main/peripherals/ (each its own sketch, outside src/ so main.ino never
+  compiles them): i2cscan (I2C bus + pin continuity check), lcdtest (TFT chip-select finder),
+  buttontest (back-pad button finder + buzzer). They include pins.h as "../../pins.h".

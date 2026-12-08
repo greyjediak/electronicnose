@@ -1,7 +1,7 @@
 // Button finder: every back pad gets INPUT_PULLUP; prints which ones read LOW
 // once a second and whenever anything changes. Press and hold the button.
 // Names: core constant -> nRF pin -> Seeed's official pad label.
-#include "../pins.h"
+#include "../../pins.h"
 #include <Adafruit_TinyUSB.h>
 
 struct Pad { uint8_t pin; const char *name; };
