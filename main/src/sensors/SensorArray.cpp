@@ -16,14 +16,17 @@ void SensorArray::update()
 
     if (acetone.isReady()) acetone.update();
     else if (acetoneBaselining && acetone.baselineTick())
-        hydrogen.zero();   // acetone baseline just finished: zero H2 in the same clean air
+    {
+        // acetone baseline just finished: zero H2 and ethanol in the same clean air
+        hydrogen.zero();
+        ethanol.baseline();
+    }
 }
 
 void SensorArray::startBaseline()
 {
     acetone.startBaseline();
     acetoneBaselining = true;
-    ethanol.baseline();
 }
 
 GasPpm SensorArray::ppm() const

@@ -43,21 +43,43 @@ void EthanolSensor::begin()
     }
 }
 
+// Read the SGP40 with humidity/temperature compensation from the SHT41.
+uint16_t EthanolSensor::measure(uint16_t& sraw)
+{
+    // Convert deg C / %RH to the SGP40's 16-bit "ticks". Clamped first: a humid
+    // breath can read over 100 %RH, which would overflow 16 bits and wrap to ~5 %RH.
+    float rh = constrain(co2.getHumidity(), 0.0f, 100.0f);  // keep the humidity clamp
+    float temp = constrain(co2.getTemperature(), -45.0f, 130.0f);
+    uint16_t rhTicks   = rh * 65535.0f / 100.0f;
+    uint16_t tempTicks = (temp + 45.0f) * 65535.0f / 175.0f;
+    return sgp40.measureRawSignal(rhTicks, tempTicks, sraw);
+}
+
 void EthanolSensor::baseline(){
-    sgp40.measureRawSignal(co2.getHumidity(), co2.getTemperature(), srawVoc);
-    room = srawVoc;
+    // Average a few good readings of clean air; keep the old room value if all fail.
+    uint32_t sum = 0;
+    uint8_t  n = 0;
+    for (uint8_t i = 0; i < BASELINE_READS; i++)
+    {
+        uint16_t sraw;
+        if (measure(sraw) == 0)
+        {
+            sum += sraw;
+            n++;
+        }
+    }
+    if (n) room = (int32_t)(sum / n);
 }
 
 void EthanolSensor::update()
 {
     uint16_t error;
-    // Convert deg C / %RH to the SGP40's 16-bit "ticks".
 
     if (millis() - lastRead < READ_MS)
         return;
     lastRead = millis();
 
-    error = sgp40.measureRawSignal(co2.getHumidity(), co2.getTemperature(), srawVoc);
+    error = measure(srawVoc);
     if (error)
         return;
 
