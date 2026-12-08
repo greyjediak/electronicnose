@@ -50,7 +50,7 @@ void setup()
 
     if (Serial)
     {
-        Serial.println("ms,temp_C,rh_pct,co2_ppm,h2_raw,h2_volts,h2_ppm,ethanol_ppm,acetone_dV,acetone_ppm,acetone_present,acetone_ready,chamber_clear,acetone_baseline_V");
+        Serial.println("ms,temp_C,rh_pct,co2_ppm,h2_raw,h2_volts,h2_ppm,ethanol_ppm,acetone_dV,acetone_ppm,acetone_present,acetone_ready,acetone_baseline_V");
     }
 }
 
@@ -116,8 +116,6 @@ void loop()
         csvRow += String(acetone.isReady() ? 1 : 0);
         csvRow += ',';
 
-        csvRow += String(co2.isChamberClear() ? 1 : 0);
-        csvRow += ',';
 
         csvRow += String(acetone.getBaseline(), 4);
 

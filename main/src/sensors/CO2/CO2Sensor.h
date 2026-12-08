@@ -12,7 +12,6 @@ public:
     void begin(); //void setup
     void update(); //void loop
     float getPpm() const         { return co2Ppm; }
-    bool isChamberClear() const { return chamberClear; } //Return if CO2 is low for 10s straight
 
     float getTemperature() const { return sht4xTemp; }  //degrees C
     float getHumidity() const    { return sht4xRh; }    // % relative humidity

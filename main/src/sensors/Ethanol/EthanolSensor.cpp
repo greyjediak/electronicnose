@@ -84,7 +84,7 @@ void EthanolSensor::update()
         return;
 
     float x = (float)(room - (int32_t)srawVoc);
-    float ppm = 2.0f * powf(10.0f, (0.000345345f * x));
+    float ppm = 6.0f * powf(10.0f, (0.000345345f * x));
 
     // Update the rolling average
     total -= ppmAvg[count];

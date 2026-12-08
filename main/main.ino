@@ -29,7 +29,7 @@ RunLog::Summary memInfo;
 
 uint8_t menuIndex = screens::MENU_RECORD;
 static const uint32_t HEAT_TIME_MS = 10000; // NOTE: the acetone sensor estimated heating time is ~5 mins, or when the bridge voltage gets up to ~0.33V
-static const uint32_t SENSE_TIME_MS = 10000; // 10s now
+static const uint32_t SENSE_TIME_MS = 90000; // updated for 1.5 minute demo
 static const uint32_t SAVE_ANIM_MS = 1000;
 static const uint32_t STREAM_MS = 1000;      // one calibration CSV row per second over USB
 

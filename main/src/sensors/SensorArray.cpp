@@ -48,7 +48,7 @@ void SensorArray::printCsvHeader(Print& out)
 void SensorArray::printCsvRow(Print& out, const char* state) const
 {
     char row[200];
-    snprintf(row, sizeof(row), "%lu,%s,%.1f,%.1f,%.0f,%.2f,%.4f,%.4f,%.2f,%.4f,%.2f,%d,%d,%d,%.4f,%.2f",
+    snprintf(row, sizeof(row), "%lu,%s,%.1f,%.1f,%.0f,%.2f,%.4f,%.4f,%.2f,%.4f,%.2f,%d,%d,%.4f,%.2f",
              (unsigned long)millis(), state,
              co2.getTemperature(), co2.getHumidity(), co2.getPpm(),
              hydrogen.getRaw(), hydrogen.getVolts(), hydrogen.getPpm(),
