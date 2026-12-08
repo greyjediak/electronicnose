@@ -32,6 +32,25 @@ void Button::update()
         holdFired = true;
         holdEvent = true;
     }
+
+    // Remote button over USB serial: 'c' = click, 'h' = hold. Only those keys are
+    // taken; anything else (e.g. 'z' for the H2 sensor) is left for its owner.
+    while (Serial.available()) {
+        const int c = Serial.peek();
+        if (c == 'c' || c == 'C') {
+            Serial.read();
+            pressEvent = true;
+            Serial.println(F("# REMOTE CLICK"));
+        } else if (c == 'h' || c == 'H') {
+            Serial.read();
+            holdEvent = true;
+            Serial.println(F("# REMOTE HOLD"));
+        } else if (c == '\r' || c == '\n' || c == ' ') {
+            Serial.read();                        // terminal line endings
+        } else {
+            break;
+        }
+    }
 }
 
 float Button::holdProgress() const
