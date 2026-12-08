@@ -19,6 +19,7 @@ public:
     bool  isReady() const   { return baseline_done && !calibrating; }
     float getBaseline() const { return baseline; }
     float getThreshold() const { return recommended_thresh; }
+    static constexpr unsigned long baselineMs() { return BASELINE_MS + CALIB_MS; } // clean-air average + noise calibration
 
 private:
     Adafruit_ADS1115 ads;

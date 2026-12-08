@@ -27,6 +27,7 @@ static const uint32_t FAKE_BASELINING_MS = 4000;
 static const uint32_t SENSING_MS         = 10000;
 static const uint32_t FAKE_SAVING_MS     = 2000;
 static const bool     FAKE_SAVE_FAILS    = false;   // true: show the "Save failed" screen instead
+static const screens::SavedSample FAKE_SAVED = { true, 7, 0, 7, 7, { 12.3f, 23450.0f, 1.42f, 0.18f } };
 
 Button   button(PIN_BUTTON, theme::HOLD_MS);
 Demo     demo      = D_MENU;
@@ -46,9 +47,9 @@ void enter(Demo d)
         case D_SENSING:     screens::sensing(SENSING_MS / 1000);   break;
         case D_METRICS:     screens::metrics();                    break;
         case D_SAVING:      screens::saving();                     break;
-        case D_DONE:        screens::done();                       break;
+        case D_DONE:        screens::done(7);                      break;
         case D_SAVE_FAILED: screens::saveFailed(0.73f);            break;
-        case D_MEMORY:      screens::memory();                     break;
+        case D_MEMORY:      screens::memory(FAKE_SAVED);           break;
     }
     Serial.print("screen ");
     Serial.println((int)d);

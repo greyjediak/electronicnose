@@ -65,7 +65,7 @@ void CO2Sensor::update()
         return;
     }
 
-    co2RawPpm = co2Pct * 10000.0f; //convert percentage into ppm
+    float co2RawPpm = co2Pct * 10000.0f; //convert percentage into ppm
 
     //apply calibration equation from chamber tests, dont report below 0 ppm
     co2Ppm = CAL_SLOPE * co2RawPpm + CAL_OFFSET_PPM;

@@ -5,6 +5,7 @@
 #include "src/ui/Button.h"
 #include "src/ui/Screens.h"
 #include "src/storage/UsbDrive.h"
+#include "src/storage/RunLog.h"
 
 enum State : uint8_t {
     IDLE,
@@ -22,16 +23,17 @@ enum State : uint8_t {
 SensorArray sensors;   // H2, CO2 (+RH/T), ethanol, acetone
 Session     session;   // peak / mean of each gas over one breath
 
-bool save_ok = false;
+uint32_t saved_run = 0;
+uint8_t memIndex = 0;
+RunLog::Summary memInfo;
 
 uint8_t menuIndex = screens::MENU_RECORD;
-static const uint32_t HEAT_TIME_MS = 60000; // NOTE: the acetone sensor estimated heating time is ~5 mins, or when the bridge voltage gets up to ~0.33V
+static const uint32_t HEAT_TIME_MS = 10000; // NOTE: the acetone sensor estimated heating time is ~5 mins, or when the bridge voltage gets up to ~0.33V
 static const uint32_t SENSE_TIME_MS = 10000; // 10s now
-static const uint32_t BASELINE_TIME_MS = 15000;
 static const uint32_t SAVE_ANIM_MS = 1000;
 static const uint32_t STREAM_MS = 1000;      // one calibration CSV row per second over USB
 
-Button button (PIN_BUTTON, theme::HOLD_MS);
+Button button(PIN_BUTTON, theme::HOLD_MS);
 
 State state_t = IDLE;
 State next_state = IDLE;
@@ -41,8 +43,10 @@ uint32_t elapsed();
 const char* stateName(State s);
 void streamCsv();
 screens::Readings toReadings(const GasPpm& p);
+uint8_t memCount();
+void showMemory();
 
-void setup () {
+void setup() {
     UsbDrive::begin();
 
     Serial.begin(115200);
@@ -95,7 +99,7 @@ void loop() {
 
     switch (state_t) {
         case IDLE:
-            // set all outputs to zero
+            noTone(PIN_BUZZER);
             next_state = MENU;
             break;
         case MENU:
@@ -114,25 +118,31 @@ void loop() {
         case HEATING:
             if (entering) screens::heating(); // heating screen
             screens::heatingTick((float)elapsed() / HEAT_TIME_MS); // heating spinner progress
-            if (elapsed() >= HEAT_TIME_MS) 
+            if (elapsed() >= HEAT_TIME_MS)
             {
                 tone(PIN_BUZZER, 6000, 150);
                 next_state = BASELINING; // go to baselining state
             }
-            
             break;
         case BASELINING:
             if (entering) {
                 screens::baselining();
                 sensors.startBaseline();
             }
-            screens::baseliningTick((float)elapsed() / BASELINE_TIME_MS);
+            screens::baseliningTick((float)elapsed() / SensorArray::baselineMs());
             if (sensors.baselineDone()) next_state = SENSING;
-            // TODO; add hydrogen baselining functionality to this state
             break;
         case MEM_ACCESS:
-            if (entering) screens::memory();
-            if (click || hold) next_state = MENU;
+            if (entering) {
+                memInfo = RunLog::summary();
+                memIndex = 0;
+                showMemory();
+            }
+            if (click && memCount() > 1) {
+                memIndex = (memIndex + 1) % memCount();
+                showMemory();
+            }
+            if (hold) next_state = MENU;
             break;
         case PROGRAMMING:
             //
@@ -148,8 +158,7 @@ void loop() {
             {
                 tone(PIN_BUZZER, 6000, 150);
                 next_state = MEAS;
-            } 
-            
+            }
             break;
         case MEAS:
             // peak of each gas over the breath
@@ -160,23 +169,19 @@ void loop() {
         case DONE:
             if (entering) {
                 screens::saving();
-                char line[64];
-                snprintf(line, sizeof(line), "%lu,%.2f,%.2f,%.2f,%d", millis(), session.acetonePeakMv,
-                         session.acetoneMeanMv(), session.peak.acetone, session.acetoneDetected);
-                save_ok = UsbDrive::appendLine("/acetone.csv", line);
+                saved_run = RunLog::save(session);
             }
             if (elapsed() < SAVE_ANIM_MS) {
                 screens::savingTick((float)elapsed() / SAVE_ANIM_MS);
             }
             else if (elapsed() < SAVE_ANIM_MS + 50) {
-                if (save_ok) screens::done(); else screens::saveFailed(1.0f);
+                if (saved_run) screens::done(saved_run); else screens::saveFailed(1.0f);
             }
             if (click) next_state = MENU;
             break;
         default:
             next_state = IDLE;
             break;
-         // do stuff, idle screen
     }
 }
 
@@ -197,6 +202,26 @@ screens::Readings toReadings(const GasPpm& p) {
     r.acetonePpm = p.acetone;
     r.ethanolPpm = p.ethanol;
     return r;
+}
+
+uint8_t memCount() {
+    return (uint8_t)min(memInfo.runs, (uint32_t)RunLog::RECENT_MAX);
+}
+
+void showMemory() {
+    screens::SavedSample s = {};
+    s.driveOk = memInfo.driveOk;
+    s.count   = memInfo.runs;
+    s.index   = memIndex;
+    s.shown   = memCount();
+    RunLog::Sample row;
+    if (s.shown && RunLog::recent(memIndex, row)) {
+        s.run  = row.run;
+        s.peak = toReadings(row.peak);
+    } else {
+        s.shown = 0;
+    }
+    screens::memory(s);
 }
 
 const char* stateName(State s) {

@@ -20,6 +20,16 @@ struct Readings {
     float ethanolPpm;
 };
 
+// One saved run for the memory screen, plus where it sits in the list.
+struct SavedSample {
+    bool     driveOk;    // false: flash has no FAT filesystem yet
+    uint32_t count;      // runs saved on the drive
+    uint8_t  index;      // 0 = newest
+    uint8_t  shown;      // how many can be cycled through (0 = none saved)
+    uint32_t run;        // run number
+    Readings peak;       // its peak readings
+};
+
 enum MenuItem : uint8_t { MENU_RECORD, MENU_MEMORY, MENU_COUNT };
 
 void testPattern();                              // wiring / orientation check
@@ -48,9 +58,9 @@ void savingTick(float frac);
 
 void saveFailed(float frac);                     // "Save failed" + red bar + hint
 
-void done();                                     // "Done!" + green bar
+void done(uint32_t run = 0);                     // "Done!" + green bar (+ "Saved as run N")
 
-void memory();                                   // saved samples (placeholder)
+void memory(const SavedSample& s);               // one saved run's peaks; click = older, hold = back
 
 }  // namespace screens
 

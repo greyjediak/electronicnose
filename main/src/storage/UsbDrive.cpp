@@ -115,6 +115,46 @@ bool exists(const char* path) {
     return formatted && fatfs.exists(path);
 }
 
+uint32_t lastLine(const char* path, char* buf, size_t n) {
+    return lineFromEnd(path, 0, buf, n);
+}
+
+uint32_t lineFromEnd(const char* path, uint8_t back, char* buf, size_t n) {
+    if (n) buf[0] = '\0';
+    if (!formatted || back >= LINE_BACK_MAX) return 0;
+    File32 f = fatfs.open(path, O_RDONLY);
+    if (!f) return 0;
+
+    // One pass to count lines; a ring of the last LINE_BACK_MAX line starts.
+    uint8_t  chunk[64];
+    uint32_t starts[LINE_BACK_MAX];
+    uint32_t pos = 0, lineStart = 0, lines = 0;
+    bool     inLine = false;
+    int      got;
+    while ((got = f.read(chunk, sizeof(chunk))) > 0) {
+        for (int i = 0; i < got; i++, pos++) {
+            const char c = (char)chunk[i];
+            if (c == '\n' || c == '\r') {
+                if (inLine) { starts[lines % LINE_BACK_MAX] = lineStart; lines++; inLine = false; }
+            } else if (!inLine) {
+                inLine = true;
+                lineStart = pos;
+            }
+        }
+    }
+    if (inLine) { starts[lines % LINE_BACK_MAX] = lineStart; lines++; }
+
+    if (back < lines && n > 1) {
+        f.seekSet(starts[(lines - 1 - back) % LINE_BACK_MAX]);
+        size_t len = 0;
+        int c;
+        while (len < n - 1 && (c = f.read()) >= 0 && c != '\n' && c != '\r') buf[len++] = (char)c;
+        buf[len] = '\0';
+    }
+    f.close();
+    return lines;
+}
+
 void list(Print& out) {
     if (!formatted) { out.println(F("(not formatted)")); return; }
     File32 root = fatfs.open("/");

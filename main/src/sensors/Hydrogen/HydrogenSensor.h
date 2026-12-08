@@ -8,6 +8,7 @@ class HydrogenSensor {
     public:
     void begin();
     void update();
+    void zero();   // clean-air reference = current average voltage (same as sending 'z')
 
     float getPpm() const { return ppm; }
     float getVolts() const { return avgVolts; }
