@@ -16,7 +16,7 @@ namespace screens {
 struct Readings {
     float h2Ppm;
     float co2Ppm;
-    float acetoneMv;
+    float acetonePpm;
     float ethanolPpm;
 };
 
