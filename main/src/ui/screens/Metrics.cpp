@@ -10,7 +10,7 @@
 static const MetricSpec SPEC_H2      = { "H",       "2",     "ppm", 1, 0.0f, 50.0f,    20.0f,    40.0f    };
 static const MetricSpec SPEC_CO2     = { "CO",      "2",     "ppm", 0, 0.0f, 70000.0f, 30000.0f, 65000.0f };
 static const MetricSpec SPEC_ACETONE = { "Acetone", nullptr, "ppm", 1, 0.0f, 10.0f,    2.0f,     5.0f     };
-static const MetricSpec SPEC_ETHANOL = { "Ethanol", nullptr, "ppm", 2, 0.0f, 2.0f,     0.5f,     1.0f     };
+static const MetricSpec SPEC_ETHANOL = { "Ethanol", nullptr, "ppm", 2, 0.0f, 4.0f,     0.5f,     1.0f     }; // changed the warn at color, 2 ppm is zero baseline, noted in manual
 
 // Top of each bar, from Figma.
 static MetricRow metricRows[] = {
